@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { createTicketService } from '@pakka/rsi';
+import { createTicketTools } from '@pakka/rsi/agent';
+import { createMasTicketDispatcher } from '@pakka/rsi/mas';
+for(const name of ['@pakka/mas-devpack','@pakka/webui','@pakka/webui-sdk','react','@astryxdesign/core'])assert.throws(()=>import.meta.resolve(name),{code:'ERR_MODULE_NOT_FOUND'});
+const tools=createTicketTools({resolve:()=>{throw Error('No admitted invocation');}});
+const submit=tools.tools.find(tool=>tool.name==='ticket_submit');
+assert.equal(JSON.parse(await submit.execute({requestId:'denied',title:'Idea',body:'Evidence',sources:[]})).status,'denied');
+assert.equal(typeof createTicketService,'function');
+assert.throws(()=>createMasTicketDispatcher({routes:[]}).plan('unapproved'));
+tools.revoke();
+console.log('RSI headless installed exports and MAS dispatcher consume public upstream without DevPack or UI.');
